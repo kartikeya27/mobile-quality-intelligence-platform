@@ -19,15 +19,23 @@ jobs:
           umask 077
           printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
           printf 'MQI_JWT_SECRET=%s\nMQI_REQUIRE_USER_AUTH=1\nMQI_SECURE_COOKIE=0\n' "$(openssl rand -hex 48)" >> .env
-          docker compose up --build -d
-          for i in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:8080/api/health; then break; fi
-            sleep 2
-          done
+          echo "===== START ISOLATED POSTGRESQL ====="
+          docker compose up -d --wait --wait-timeout 120 db
+
+          echo "===== BUILD APPLICATION IMAGES ====="
+          docker compose build api web
+
+          echo "===== INITIALIZE SECURITY SCHEMA ====="
+          docker compose run --rm -T --no-deps api python -m scripts.security_admin migrate
+          docker compose run --rm -T --no-deps api python -m scripts.migrate_auth
+          docker compose run --rm -T --no-deps api python -m scripts.migrate_login_limits
+
+          echo "===== START INITIALIZED APPLICATION ====="
+          docker compose up -d --wait --wait-timeout 120
+
           curl --fail --silent --show-error http://127.0.0.1:8080/api/health
-          docker compose exec -T api python -m scripts.security_admin migrate
-          docker compose exec -T api python -m scripts.migrate_auth
-          docker compose exec -T api python -m scripts.migrate_login_limits
+
+          echo "PASS: Application and database initialization complete"
           export MQI_E2E_PASSWORD="$(openssl rand -hex 24)"
           echo "::add-mask::$MQI_E2E_PASSWORD"
           docker compose exec -T -e MQI_E2E_PASSWORD api python -c 'import os; from backend.security import bootstrap_admin; from backend.store import make_engine; bootstrap_admin(make_engine(), "admin", os.environ["MQI_E2E_PASSWORD"])'
@@ -114,6 +122,11 @@ jobs:
             frontend/playwright-report/
           if-no-files-found: warn
           retention-days: 7
+      - name: Collect startup diagnostics
+        if: failure()
+        run: |
+          docker compose ps -a || true
+          docker compose logs --no-color --tail=100 api web || true
       - name: Stop isolated CI stack
         if: always()
         run: docker compose down -v
