@@ -1,0 +1,516 @@
+{
+  "rule_files": [
+    "mqi-alerts.yml"
+  ],
+  "evaluation_interval": "30s",
+  "tests": [
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "up{job=\"mqi-api\",instance=\"api:8000\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "MonitoringTargetDown",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "mqi-api",
+                "instance": "api:8000",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "A monitoring target is unavailable."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "up{job=\"mqi-api\",instance=\"api:8000\"}",
+          "values": "1+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "MonitoringTargetDown",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "pg_up{job=\"mqi-postgres\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "PostgreSQLUnavailable",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "mqi-postgres",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "PostgreSQL connectivity has failed."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "pg_up{job=\"mqi-postgres\"}",
+          "values": "1+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "PostgreSQLUnavailable",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "probe_success{job=\"mqi-gateway\",instance=\"http://web/\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "GatewayUnavailable",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "mqi-gateway",
+                "instance": "http://web/",
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "An end-to-end HTTP probe has failed."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "probe_success{job=\"mqi-gateway\",instance=\"http://web/\"}",
+          "values": "1+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "GatewayUnavailable",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_http_requests_total{job=\"mqi-api\",status=\"200\"}",
+          "values": "0+60x20"
+        },
+        {
+          "series": "mqi_http_requests_total{job=\"mqi-api\",status=\"500\"}",
+          "values": "0+30x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "HighAPIErrorRate",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "API server error rate exceeds five percent."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_http_requests_total{job=\"mqi-api\",status=\"200\"}",
+          "values": "0+60x20"
+        },
+        {
+          "series": "mqi_http_requests_total{job=\"mqi-api\",status=\"500\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "HighAPIErrorRate",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_http_requests_total{job=\"mqi-api\",status=\"200\"}",
+          "values": "0+60x20"
+        },
+        {
+          "series": "mqi_http_request_duration_seconds_bucket{job=\"mqi-api\",le=\"0.5\"}",
+          "values": "0+0x20"
+        },
+        {
+          "series": "mqi_http_request_duration_seconds_bucket{job=\"mqi-api\",le=\"1\"}",
+          "values": "0+60x20"
+        },
+        {
+          "series": "mqi_http_request_duration_seconds_bucket{job=\"mqi-api\",le=\"+Inf\"}",
+          "values": "0+60x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "HighAPILatency",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "API P95 latency exceeds 500 milliseconds."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_http_requests_total{job=\"mqi-api\",status=\"200\"}",
+          "values": "0+60x20"
+        },
+        {
+          "series": "mqi_http_request_duration_seconds_bucket{job=\"mqi-api\",le=\"0.5\"}",
+          "values": "0+60x20"
+        },
+        {
+          "series": "mqi_http_request_duration_seconds_bucket{job=\"mqi-api\",le=\"1\"}",
+          "values": "0+60x20"
+        },
+        {
+          "series": "mqi_http_request_duration_seconds_bucket{job=\"mqi-api\",le=\"+Inf\"}",
+          "values": "0+60x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "HighAPILatency",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_completed_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "0+0x3720"
+        },
+        {
+          "series": "mqi_backup_daily_success_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "0+0x3720"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "31h",
+          "alertname": "BackupOverdue",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Backup or daily recovery workflow is overdue."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_completed_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "0+0x20"
+        },
+        {
+          "series": "mqi_backup_daily_success_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupOverdue",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_report_valid{job=\"mqi-backup\"}",
+          "values": "0+0x20"
+        },
+        {
+          "series": "mqi_backup_archive_validated{job=\"mqi-backup\"}",
+          "values": "0+0x20"
+        },
+        {
+          "series": "mqi_backup_restore_validated{job=\"mqi-backup\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupValidationFailed",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "Backup or restoration validation failed."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_report_valid{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_archive_validated{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_restore_validated{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupValidationFailed",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_metrics_generated_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupMetricsStale",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Backup metrics publisher is stale."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_metrics_generated_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "0+30x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupMetricsStale",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_report_valid{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_archive_validated{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_restore_validated{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_completed_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_daily_success_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupMetricsMissing",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "critical"
+              },
+              "exp_annotations": {
+                "summary": "One or more required backup metrics are missing."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "mqi_backup_report_valid{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_archive_validated{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_restore_validated{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_completed_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_daily_success_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        },
+        {
+          "series": "mqi_backup_metrics_generated_timestamp_seconds{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupMetricsMissing",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_textfile_scrape_error{job=\"mqi-backup\"}",
+          "values": "1+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupTextfileError",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "job": "mqi-backup",
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Backup metrics textfile collection failed."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "30s",
+      "input_series": [
+        {
+          "series": "node_textfile_scrape_error{job=\"mqi-backup\"}",
+          "values": "0+0x20"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "eval_time": "10m",
+          "alertname": "BackupTextfileError",
+          "exp_alerts": []
+        }
+      ]
+    }
+  ]
+}

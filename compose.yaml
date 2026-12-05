@@ -1,0 +1,34 @@
+services:
+  db:
+    image: mqi-postgres:16-hardened
+    environment:
+      POSTGRES_DB: quality
+      POSTGRES_USER: quality
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - quality-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U quality -d quality']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://quality:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/quality
+      INGEST_TOKEN: ${INGEST_TOKEN:-}
+      MQI_JWT_SECRET: ${MQI_JWT_SECRET:-}
+      MQI_REQUIRE_USER_AUTH: ${MQI_REQUIRE_USER_AUTH:-0}
+      MQI_SECURE_COOKIE: ${MQI_SECURE_COOKIE:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:8000:8000'
+  web:
+    build: frontend
+    depends_on: [api]
+    ports:
+      - '127.0.0.1:8080:80'
+volumes:
+  quality-data:

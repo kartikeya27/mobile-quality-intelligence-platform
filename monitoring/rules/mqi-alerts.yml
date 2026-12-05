@@ -1,0 +1,120 @@
+{
+  "groups": [
+    {
+      "name": "mqi-operational-alerts",
+      "interval": "30s",
+      "rules": [
+        {
+          "alert": "MonitoringTargetDown",
+          "expr": "up{job=~\"mqi-.*|prometheus\"} == 0",
+          "for": "2m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "A monitoring target is unavailable."
+          }
+        },
+        {
+          "alert": "PostgreSQLUnavailable",
+          "expr": "pg_up{job=\"mqi-postgres\"} == 0",
+          "for": "1m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "PostgreSQL connectivity has failed."
+          }
+        },
+        {
+          "alert": "GatewayUnavailable",
+          "expr": "probe_success{job=\"mqi-gateway\"} == 0",
+          "for": "1m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "An end-to-end HTTP probe has failed."
+          }
+        },
+        {
+          "alert": "HighAPIErrorRate",
+          "expr": "((sum(rate(mqi_http_requests_total{job=\"mqi-api\",status=~\"5..\"}[5m])) / sum(rate(mqi_http_requests_total{job=\"mqi-api\"}[5m]))) > 0.05) and (sum(rate(mqi_http_requests_total{job=\"mqi-api\"}[5m])) >= 1)",
+          "for": "5m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "API server error rate exceeds five percent."
+          }
+        },
+        {
+          "alert": "HighAPILatency",
+          "expr": "(histogram_quantile(0.95, sum by (le) (rate(mqi_http_request_duration_seconds_bucket{job=\"mqi-api\"}[5m]))) > 0.5) and (sum(rate(mqi_http_requests_total{job=\"mqi-api\"}[5m])) >= 1)",
+          "for": "5m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "API P95 latency exceeds 500 milliseconds."
+          }
+        },
+        {
+          "alert": "BackupOverdue",
+          "expr": "(time() - min(mqi_backup_completed_timestamp_seconds{job=\"mqi-backup\"}) > 108000) or (time() - min(mqi_backup_daily_success_timestamp_seconds{job=\"mqi-backup\"}) > 108000)",
+          "for": "2m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Backup or daily recovery workflow is overdue."
+          }
+        },
+        {
+          "alert": "BackupValidationFailed",
+          "expr": "min(mqi_backup_report_valid{job=\"mqi-backup\"}) != 1 or min(mqi_backup_archive_validated{job=\"mqi-backup\"}) != 1 or min(mqi_backup_restore_validated{job=\"mqi-backup\"}) != 1",
+          "for": "2m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "Backup or restoration validation failed."
+          }
+        },
+        {
+          "alert": "BackupMetricsStale",
+          "expr": "time() - min(mqi_backup_metrics_generated_timestamp_seconds{job=\"mqi-backup\"}) > 180",
+          "for": "2m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Backup metrics publisher is stale."
+          }
+        },
+        {
+          "alert": "BackupMetricsMissing",
+          "expr": "sum(absent(mqi_backup_report_valid{job=\"mqi-backup\"}) or absent(mqi_backup_archive_validated{job=\"mqi-backup\"}) or absent(mqi_backup_restore_validated{job=\"mqi-backup\"}) or absent(mqi_backup_completed_timestamp_seconds{job=\"mqi-backup\"}) or absent(mqi_backup_daily_success_timestamp_seconds{job=\"mqi-backup\"}) or absent(mqi_backup_metrics_generated_timestamp_seconds{job=\"mqi-backup\"})) > 0",
+          "for": "2m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "summary": "One or more required backup metrics are missing."
+          }
+        },
+        {
+          "alert": "BackupTextfileError",
+          "expr": "node_textfile_scrape_error{job=\"mqi-backup\"} > 0",
+          "for": "2m",
+          "labels": {
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Backup metrics textfile collection failed."
+          }
+        }
+      ]
+    }
+  ]
+}

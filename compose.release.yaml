@@ -1,0 +1,36 @@
+services:
+  api:
+    image: mqi-api:release-v1.6.7.4
+    build:
+      context: .
+      dockerfile: Dockerfile
+  web:
+    image: mqi-web:release-v1.6.7.4
+    build:
+      context: frontend
+      dockerfile: Dockerfile
+  db:
+    image: mqi-db:release-v1.6.7.4
+    build:
+      context: docker/postgres
+      dockerfile: Dockerfile
+  prometheus:
+    image: mqi-prometheus:release-v1.6.7.4
+    build:
+      context: docker/prometheus
+      dockerfile: Dockerfile
+  grafana:
+    image: mqi-grafana:release-v1.6.7.4
+    build:
+      context: docker/grafana
+      dockerfile: Dockerfile
+  alertmanager:
+    image: mqi-alertmanager:release-v1.6.7.4
+    build:
+      context: docker/alertmanager
+      dockerfile: Dockerfile
+  blackbox-exporter:
+    image: mqi-blackbox-exporter:release-v1.6.7.4
+    build:
+      context: docker/blackbox-exporter
+      dockerfile: Dockerfile

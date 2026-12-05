@@ -1,0 +1,5 @@
+services:
+  api:
+    image: mqi-api:release-v1.6.7.4
+  web:
+    image: mqi-web:release-v1.6.7.4

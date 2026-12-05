@@ -1,0 +1,17 @@
+{
+  "services": {
+    "blackbox-exporter": {
+      "image": "mqi-blackbox-exporter:release-v1.6.7.4"
+    },
+    "alertmanager": {
+      "image": "mqi-alertmanager:release-v1.6.7.4"
+    },
+    "grafana": {
+      "image": "mqi-grafana:release-v1.6.7.4"
+    },
+    "prometheus": {
+      "image": "mqi-prometheus:release-v1.6.7.4"
+    }
+  },
+  "volumes": {}
+}

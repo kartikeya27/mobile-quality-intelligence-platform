@@ -1,0 +1,70 @@
+{
+  "groups": [
+    {
+      "name": "mqi-stage-recovery",
+      "interval": "30s",
+      "rules": [
+        {
+          "alert": "MQIStageRecoveryMetricsMissing",
+          "expr": "absent(mqi_stage_dr_metrics_timestamp_seconds{job=\"mqi-backup\"})",
+          "for": "2m",
+          "labels": {
+            "severity": "critical",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging recovery metrics missing."
+          }
+        },
+        {
+          "alert": "MQIStageRecoveryMetricsStale",
+          "expr": "time() - mqi_stage_dr_metrics_timestamp_seconds{job=\"mqi-backup\"} > 180",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging recovery publisher stale."
+          }
+        },
+        {
+          "alert": "MQIStageRecoveryFailed",
+          "expr": "mqi_stage_dr_attempt_success{job=\"mqi-backup\"} != 1 or mqi_stage_dr_pair_valid{job=\"mqi-backup\"} != 1 or absent(mqi_stage_dr_pair_valid{job=\"mqi-backup\"}) or absent(mqi_stage_dr_attempt_success{job=\"mqi-backup\"})",
+          "for": "2m",
+          "labels": {
+            "severity": "critical",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging backup or restore validation failed."
+          }
+        },
+        {
+          "alert": "MQIStageRecoveryOverdue",
+          "expr": "(time() - mqi_stage_dr_snapshot_timestamp_seconds{job=\"mqi-backup\",database=~\"mqi|keycloak\"} > 86400) or absent(mqi_stage_dr_snapshot_timestamp_seconds{job=\"mqi-backup\",database=\"mqi\"}) or absent(mqi_stage_dr_snapshot_timestamp_seconds{job=\"mqi-backup\",database=\"keycloak\"})",
+          "for": "2m",
+          "labels": {
+            "severity": "critical",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging database snapshot exceeds 24-hour target."
+          }
+        },
+        {
+          "alert": "MQIStageRecoverySlow",
+          "expr": "mqi_stage_dr_restore_duration_seconds{job=\"mqi-backup\"} > 1800",
+          "for": "2m",
+          "labels": {
+            "severity": "warning",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Isolated database restore exceeded 30-minute target."
+          }
+        }
+      ]
+    }
+  ]
+}

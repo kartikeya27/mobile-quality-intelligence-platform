@@ -1,0 +1,106 @@
+{
+  "groups": [
+    {
+      "name": "mqi-staging-security",
+      "interval": "30s",
+      "rules": [
+        {
+          "alert": "MQIStageSecurityScrapeUnavailable",
+          "expr": "up{job=\"mqi-stage-security\"} == 0 or absent(up{job=\"mqi-stage-security\"})",
+          "for": "2m",
+          "labels": {
+            "severity": "critical",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging security scrape unavailable."
+          }
+        },
+        {
+          "alert": "MQIStageSecurityDatabaseSnapshotFailed",
+          "expr": "(mqi_security_db_collect_success{job=\"mqi-stage-security\"} == 0) or (up{job=\"mqi-stage-security\"} == 1 unless on(job,instance) mqi_security_db_collect_success{job=\"mqi-stage-security\"})",
+          "for": "1m",
+          "labels": {
+            "severity": "critical",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging security database snapshot missing or failed."
+          }
+        },
+        {
+          "alert": "MQIStageKeycloakNotReady",
+          "expr": "probe_success{job=\"mqi-stage-keycloak-ready\"} == 0 or up{job=\"mqi-stage-keycloak-ready\"} == 0 or absent(probe_success{job=\"mqi-stage-keycloak-ready\"})",
+          "for": "2m",
+          "labels": {
+            "severity": "critical",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging Keycloak readiness probe failed."
+          }
+        },
+        {
+          "alert": "MQIStageLoginFailures",
+          "expr": "sum(increase(mqi_http_requests_total{job=\"mqi-stage-security\",route=\"/api/auth/login\",status=\"401\"}[5m])) >= 10",
+          "for": "1m",
+          "labels": {
+            "severity": "warning",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging local login failures exceeded threshold."
+          }
+        },
+        {
+          "alert": "MQIStageOIDCCallbackFailures",
+          "expr": "sum(increase(mqi_oidc_callback_total{job=\"mqi-stage-security\",outcome=\"failure\"}[5m])) >= 5",
+          "for": "1m",
+          "labels": {
+            "severity": "warning",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging OIDC callback failures exceeded threshold."
+          }
+        },
+        {
+          "alert": "MQIStageLogoutTokenRejections",
+          "expr": "sum(increase(mqi_http_requests_total{job=\"mqi-stage-security\",route=\"/api/auth/oidc/backchannel-logout\",status=\"400\"}[5m])) >= 5",
+          "for": "1m",
+          "labels": {
+            "severity": "warning",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging logout notification rejections exceeded threshold."
+          }
+        },
+        {
+          "alert": "MQIStageLogoutUnavailable",
+          "expr": "sum(increase(mqi_http_requests_total{job=\"mqi-stage-security\",route=\"/api/auth/oidc/backchannel-logout\",status=~\"5..\"}[5m])) > 0",
+          "for": "1m",
+          "labels": {
+            "severity": "critical",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging logout notification server errors observed."
+          }
+        },
+        {
+          "alert": "MQIStageRateLimitActivity",
+          "expr": "sum(increase(mqi_http_requests_total{job=\"mqi-stage-security\",status=\"429\"}[5m])) >= 5",
+          "for": "1m",
+          "labels": {
+            "severity": "warning",
+            "environment": "staging"
+          },
+          "annotations": {
+            "summary": "Staging API rate limiting activity exceeded threshold."
+          }
+        }
+      ]
+    }
+  ]
+}

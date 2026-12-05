@@ -1,0 +1,705 @@
+{
+  "uid": "mqi-staging-security",
+  "title": "MQI - Staging Security Operations",
+  "description": "Staging only. HTTP outcomes and aggregate audit/session state; no user identifiers.",
+  "tags": [
+    "mqi",
+    "staging",
+    "security"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "editable": false,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Staging scrape",
+      "description": "Prometheus scrape reachability. No data is not healthy.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"mqi-stage-security\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Keycloak ready",
+      "description": "HTTP 200 readiness probe.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "probe_success{job=\"mqi-stage-keycloak-ready\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Security database snapshot",
+      "description": "Aggregate database query success.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mqi_security_db_collect_success{job=\"mqi-stage-security\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Keycloak probe scrape",
+      "description": "Blackbox exporter scrape reachability.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"mqi-stage-keycloak-ready\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Retained MFA audit events",
+      "description": "Durable count, can decrease after retention or restore.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mqi_security_audit_events{job=\"mqi-stage-security\",action=\"auth.oidc_mfa\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Retained session revocation events",
+      "description": "Counts affected MQI sessions, not provider requests.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mqi_security_audit_events{job=\"mqi-stage-security\",action=~\"auth.oidc_backchannel_logout|auth.oidc_unmapped_revoked\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "OIDC callback outcomes per minute",
+      "description": "Observed MQI redirects only; excludes OTP failures inside Keycloak.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(outcome)(rate(mqi_oidc_callback_total{job=\"mqi-stage-security\"}[5m])) * 60",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Local login results per minute",
+      "description": "HTTP outcome, not all provider login attempts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status)(rate(mqi_http_requests_total{job=\"mqi-stage-security\",route=\"/api/auth/login\"}[5m])) * 60",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Backchannel responses per minute",
+      "description": "200 includes idempotent retries; 400 includes malformed/invalid tokens.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status)(rate(mqi_http_requests_total{job=\"mqi-stage-security\",route=\"/api/auth/oidc/backchannel-logout\"}[5m])) * 60",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Persisted sessions by state",
+      "description": "Active requires unexpired, unrevoked session and active user.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mqi_security_sessions{job=\"mqi-stage-security\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "API authorization and rate limits per minute",
+      "description": "Can include legitimate expired sessions.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(status)(rate(mqi_http_requests_total{job=\"mqi-stage-security\",status=~\"401|403|429\"}[5m])) * 60",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Authentication request P95",
+      "description": "Server time only; excludes human OTP entry.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(le,route)(rate(mqi_http_request_duration_seconds_bucket{job=\"mqi-stage-security\",route=~\"/api/auth/(login|refresh|oidc/callback|oidc/backchannel-logout)\"}[5m])))",
+          "legendFormat": "{{route}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Retained unique logout receipts",
+      "description": "Accepted unique signed logout notifications retained in DB.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "mqi-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "mqi_security_logout_receipts{job=\"mqi-stage-security\"}",
+          "legendFormat": "{{action}}{{state}}{{status}}{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mqi-prometheus"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}

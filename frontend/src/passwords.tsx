@@ -1,0 +1,22 @@
+import React,{useState} from 'react';
+import type {AuthFetch} from './session';
+
+type Props={request:AuthFetch;onChanged:()=>void};
+export function ChangePassword({request,onChanged}:Props){
+  const [current,setCurrent]=useState(''),[next,setNext]=useState(''),[confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  async function submit(e:React.FormEvent){e.preventDefault();if(busy)return;setError('');if(next!==confirm){setError('New passwords do not match.');return;}setBusy(true);try{
+    const r=await request('/api/auth/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:current,new_password:next})});
+    if(r.status===204){onChanged();return;}
+    setError(r.status===403?'Current password is incorrect.':r.status===429?'Too many authentication attempts. Try again in a minute.':r.status===422?'Choose a different password of 12–256 characters.':'Password change could not be confirmed.');
+  }catch{setError('Password change could not be confirmed.')}finally{setCurrent('');setNext('');setConfirm('');setBusy(false)}}
+  return <section className="panel"><h2>Change password</h2><p>Changing your password signs you out of all sessions.</p><form className="account-form" onSubmit={submit}><label>Current password<input type="password" autoComplete="current-password" required maxLength={256} value={current} onChange={e=>setCurrent(e.target.value)}/></label><label>New password<input type="password" autoComplete="new-password" required minLength={12} maxLength={256} value={next} onChange={e=>setNext(e.target.value)}/></label><label>Confirm new password<input type="password" autoComplete="new-password" required minLength={12} maxLength={256} value={confirm} onChange={e=>setConfirm(e.target.value)}/></label><button type="submit" disabled={busy}>Update password</button></form>{error&&<p role="alert">{error}</p>}</section>
+}
+
+export function ResetPassword({request,accounts}:{request:AuthFetch;accounts:{id:string;username:string;role:string;sso_managed:boolean}[]}){
+  const [target,setTarget]=useState(''),[current,setCurrent]=useState(''),[next,setNext]=useState(''),[confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+  async function submit(e:React.FormEvent){e.preventDefault();if(busy)return;setError('');setNotice('');if(!accounts.some(a=>a.id===target&&a.role!=='admin'&&a.sso_managed===false)||next!==confirm){setError('Select an account and enter matching passwords.');return;}setBusy(true);try{
+    const r=await request('/api/auth/users/'+encodeURIComponent(target)+'/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({administrator_password:current,new_password:next})});
+    if(r.status===204)setNotice('Password reset. Existing sessions revoked.');else setError(r.status===429?'Too many authentication attempts. Try again in a minute.':r.status===403?'Administrator verification failed or account is protected.':'Password reset could not be confirmed.');
+  }catch{setError('Password reset could not be confirmed.')}finally{setCurrent('');setNext('');setConfirm('');setBusy(false)}}
+  return <section className="panel"><h2>Reset account password</h2><p>For authorized recovery of local Engineer or Viewer accounts only. Keycloak-managed passwords must be changed in Keycloak. Deliver the new password using a secure channel. Existing sessions will be revoked.</p><form className="account-form" onSubmit={submit}><label>Account to reset<select required value={target} onChange={e=>setTarget(e.target.value)}><option value="">Select account</option>{accounts.filter(a=>a.role!=='admin'&&a.sso_managed===false).map(a=><option key={a.id} value={a.id}>{a.username}</option>)}</select></label><label>Administrator password<input type="password" autoComplete="current-password" required maxLength={256} value={current} onChange={e=>setCurrent(e.target.value)}/></label><label>Replacement password<input type="password" autoComplete="new-password" required minLength={12} maxLength={256} value={next} onChange={e=>setNext(e.target.value)}/></label><label>Confirm replacement password<input type="password" autoComplete="new-password" required minLength={12} maxLength={256} value={confirm} onChange={e=>setConfirm(e.target.value)}/></label><button type="submit" disabled={busy}>Reset password</button></form>{error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}</section>
+}

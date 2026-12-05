@@ -1,0 +1,38 @@
+import "./coverage-widths.css";
+import React, { useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './style.css';
+import './auth.css';
+import {SessionGate, type AuthFetch} from './session';
+type Counts = {passed:number; failed:number; skipped:number; total:number};
+type Run = Counts & {repository:string; run_id:string; environments:string[]; missing_environments:string[]; complete:boolean; pass_rate:number|null};
+type Assessment = {repository:string; run_id:string; status:string; next_check:string; failed:number; skipped:number};
+type Trends = {runs:Run[]; latest_complete:Run[]; assessment:Assessment[]};
+const REPOS=['Android-framework','iOS-framework','EspressoFramework'];
+const url=(r:Run)=>`https://github.com/kartikeya27/${r.repository}/actions/runs/${r.run_id}`;
+const sum=(rows:Run[])=>rows.reduce((a,r)=>({passed:a.passed+r.passed,failed:a.failed+r.failed,skipped:a.skipped+r.skipped,total:a.total+r.total}),{passed:0,failed:0,skipped:0,total:0});
+const percent=(r:Counts)=>r.passed+r.failed ? (100*r.passed/(r.passed+r.failed)).toFixed(1)+'%' : '—';
+
+function coverageWidthClass(count: number, total: number): string {
+  const ratio = total > 0 ? count / total : 0;
+  const safeRatio = Number.isFinite(ratio) ? ratio : 0;
+  const width = Math.round(
+    Math.max(0, Math.min(1, safeRatio)) * 1000
+  );
+  return `mqi-width-${width}`;
+}
+
+function Coverage({r}:{r:Run}){return <div className="coverage"><div><b>{r.repository}</b><small>{r.environments.join(' / ')} · run {r.run_id}</small></div><div className="bar" role="img" aria-label={`${r.passed} passed, ${r.failed} failed, ${r.skipped} skipped`}><i className={coverageWidthClass(r.passed,r.total)}/><i className={coverageWidthClass(r.failed,r.total)}/><i className={coverageWidthClass(r.skipped,r.total)}/></div><strong>{r.passed}/{r.total}</strong></div>}
+function TrendChart({runs}:{runs:Run[]}) {
+  const width=620, height=160;
+  const x=(i:number)=>35+i*(width-60)/Math.max(runs.length-1,1);
+  const y=(p:number)=>20+(100-p)*(height-40)/100;
+  return <div className="trend-plot"><svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Pass rate by run ID; incomplete runs are marked and are not joined"><title>Pass rate by workflow run</title>{[0,50,100].map(v=><g key={v}><line x1="35" x2={width-25} y1={y(v)} y2={y(v)} stroke="#384c66" strokeDasharray="3 5"/><text x="30" y={y(v)+4} textAnchor="end" fill="#9eafc4" fontSize="10">{v}%</text></g>)}{runs.map((r,i)=>{const prev=runs[i-1];return i>0&&prev.complete&&r.complete&&prev.pass_rate!==null&&r.pass_rate!==null?<line key={`line-${r.run_id}`} x1={x(i-1)} y1={y(prev.pass_rate)} x2={x(i)} y2={y(r.pass_rate)} stroke="#42c5a5" strokeWidth="2"/>:null})}{runs.map((r,i)=>r.pass_rate===null?<text key={r.run_id} x={x(i)} y={height-8} textAnchor="middle" fill="#d7b879" fontSize="11">N/A</text>:<circle key={r.run_id} cx={x(i)} cy={y(r.pass_rate)} r="5" fill={r.complete?'#42c5a5':'#d7b879'}><title>{`Run ${r.run_id}: ${r.pass_rate}%, ${r.complete?'complete':'partial'}`}</title></circle>)}</svg><small>Oldest → newest run ID · Green: complete · Amber: partial · No rate when all skipped</small></div>
+}
+function Dashboard({request}:{request:AuthFetch}){
+ const [data,setData]=useState<Trends|null>(null),[filter,setFilter]=useState('all'),[error,setError]=useState(''),[loading,setLoading]=useState(true),[refresh,setRefresh]=useState(0);
+ useEffect(()=>{const controller=new AbortController();setLoading(true);setError('');request('/api/trends?limit=20',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json() as Promise<Trends>}).then(setData).catch(e=>{if(e.name!=='AbortError')setError('Unable to retrieve execution reports.')}).finally(()=>{if(!controller.signal.aborted)setLoading(false)});return ()=>controller.abort()},[refresh,request]);
+ const repos=filter==='all'?REPOS:[filter];const latest=(data?.latest_complete??[]).filter(r=>repos.includes(r.repository));const history=(data?.runs??[]).filter(r=>repos.includes(r.repository));const totals=sum(latest);const absent=repos.filter(r=>!latest.some(x=>x.repository===r));const newerPartial=history.filter(r=>!r.complete&&(!latest.some(x=>x.repository===r.repository)||latest.some(x=>x.repository===r.repository&&BigInt(r.run_id)>BigInt(x.run_id))));
+ return <main><header><p className="eyebrow">MOBILE ENGINEERING / QUALITY OPERATIONS</p><h1>Quality intelligence</h1><p>Verified CI evidence, complete device coverage and historical reliability.</p></header><section className="toolbar"><label>Repository <select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All repositories</option>{REPOS.map(r=><option key={r}>{r}</option>)}</select></label><button type="button" onClick={()=>setRefresh(n=>n+1)} disabled={loading}>Refresh reports</button><span>{history.length} imported workflow runs</span></section>{loading?<p role="status">Loading reports…</p>:error?<p role="alert">{error}</p>:!data||history.length===0?<p>No execution reports imported.</p>:<><h2>Latest complete device matrices</h2><p>Most recent complete imported run per repository; not necessarily the most recent GitHub run.</p>{absent.length>0&&<p className="notice">Missing complete matrix: {absent.join(', ')}</p>}{newerPartial.length>0&&<p className="notice">{newerPartial.length} newer partial run(s) are excluded from these totals. Review history below.</p>}<section className="metrics">{[['Passed',totals.passed],['Failed',totals.failed],['Skipped',totals.skipped],['Pass rate',percent(totals)]].map(([name,value])=><article key={name}><small>{name}</small><strong>{value}</strong></article>)}</section><section className="panel"><h2>Latest complete coverage</h2><p>Execution counts, not unique test methods. Pass rate excludes skips.</p><div className="legend"><span>● Passed</span><span>● Failed</span><span>● Skipped</span></div>{latest.map(r=><Coverage key={r.repository} r={r}/>)}</section><section className="panel"><h2>Historical pass rate</h2><p>Up to 20 imported run IDs per repository, in ascending numeric order. Incomplete matrices are shown but excluded from the latest-complete totals.</p>{repos.map(repo=>{const runs=history.filter(r=>r.repository===repo);return runs.length>0?<article className="trend-row" key={repo}><h3>{repo}</h3><TrendChart runs={runs}/></article>:null})}</section><section className="panel"><h2>Run inventory</h2><div className="scroll"><table><thead><tr>{['Repository','Matrix','Passed','Failed','Skipped','Rate','CI evidence'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{history.slice().reverse().map(r=><tr key={r.repository+r.run_id}><td>{r.repository}</td><td><span className={r.complete?'complete':'partial'}>{r.complete?'Complete':'Partial'}</span>{!r.complete&&<small className="missing">Missing: {r.missing_environments.join(', ')}</small>}</td><td>{r.passed}</td><td>{r.failed}</td><td>{r.skipped}</td><td>{percent(r)}</td><td><a href={url(r)} target="_blank" rel="noreferrer">Run {r.run_id}</a></td></tr>)}</tbody></table></div></section><section className="panel"><h2>Investigation recommendations</h2><p>Rule-based suggestions from aggregate results; no definitive root-cause claims.</p>{data.assessment.filter(a=>repos.includes(a.repository)).map(a=><article className="trend-row" key={a.repository}><h3>{a.repository}</h3><small>{a.status.replaceAll('_',' ')} · run {a.run_id}</small><p>{a.next_check}</p></article>)}</section></>}<footer>Local analytics · No raw logs, screenshots or credentials are stored. Reports reflect imports, not a live GitHub feed.</footer></main>
+}
+createRoot(document.getElementById('root')!).render(<SessionGate>{request=><Dashboard request={request}/>}</SessionGate>);

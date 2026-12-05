@@ -1,0 +1,39 @@
+.mqi-intelligence .intel-bar{display:grid;grid-template-columns:minmax(130px,1fr) 2fr 40px;gap:12px;align-items:center;padding:10px 0}.mqi-intelligence progress{width:100%;accent-color:#73d9cc}.mqi-intelligence .priority-P0{color:#f78080;font-weight:700}.mqi-intelligence .priority-P1{color:#eac27b;font-weight:700}.mqi-intelligence .priority-P2{color:#73d9cc;font-weight:700}.mqi-intelligence .scroll{overflow-x:auto;margin-top:14px}.mqi-intelligence li{margin:8px 0;color:#9eafc4}@media(max-width:650px){.mqi-intelligence .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mqi-intelligence .intel-bar{grid-template-columns:1fr 1fr 28px}}
+
+/* Package 4A: scoped, CSP-compatible intelligence layout. */
+.mqi-intelligence {min-width:0;overflow-wrap:anywhere}
+.mqi-intelligence .metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+.mqi-intelligence .metrics article,.mqi-intelligence .panel {min-width:0}
+.mqi-intelligence .scroll {max-width:100%;overflow:auto}
+.mqi-intelligence .scroll:focus-visible {outline:2px solid #73d9cc;outline-offset:3px}
+.mqi-intelligence table {min-width:620px}
+.mqi-intelligence table th,.mqi-intelligence table td {white-space:normal;overflow-wrap:anywhere;vertical-align:top;line-height:1.5}
+.mqi-intelligence table td p {margin:6px 0 0}
+.mqi-intelligence select {max-width:100%;min-width:0;font:inherit}
+.mqi-intelligence .intel-bar {grid-template-columns:minmax(0,1fr) minmax(0,2fr) 40px}
+.mqi-intelligence .intel-bar progress {min-width:0}
+.mqi-intelligence .mqi-release-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.mqi-release-card {min-width:0;padding:18px;border:1px solid #384c66;border-radius:10px;background:#0f1928;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.mqi-release-card h3 {margin:0;font-size:1.02rem;line-height:1.4;overflow-wrap:anywhere}
+.mqi-risk {display:inline-block;max-width:100%;border:1px solid currentColor;border-radius:6px;padding:4px 8px;font-weight:700;font-size:.83rem;line-height:1.4;overflow-wrap:anywhere;text-transform:capitalize}
+.mqi-risk-high {color:#ffaaaa;background:#3a2029}
+.mqi-risk-elevated {color:#f2cf88;background:#362c20}
+.mqi-risk-lower_observed_risk {color:#8ee5cb;background:#18332e}
+.mqi-risk-unknown {color:#c3cfdf;background:#253247}
+.mqi-release-facts {margin:0;width:100%;display:grid;gap:12px}
+.mqi-release-facts dt {color:#a9bbce;font-size:.8rem;font-weight:600;margin-bottom:3px}
+.mqi-release-facts dd {margin:0;line-height:1.5;font-size:.88rem;overflow-wrap:anywhere}
+.mqi-release-action {width:100%;margin-top:auto;border-top:1px solid #384c66;padding-top:12px}
+.mqi-release-action h4 {font-size:.86rem;margin:0 0 7px}
+.mqi-release-action p {font-size:.88rem;line-height:1.5;margin:0 0 7px}
+.mqi-release-action p:last-child {margin-bottom:0;color:#e6edf6}
+@media(max-width:1000px){.mqi-intelligence .mqi-release-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+  .mqi-intelligence .mqi-release-grid {grid-template-columns:minmax(0,1fr)}
+  .mqi-intelligence .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mqi-intelligence .metrics article {padding:14px;font-size:.86rem}
+  .mqi-intelligence .metrics strong {font-size:1.8rem}
+  .mqi-intelligence .intel-bar {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px}
+  .mqi-intelligence select {display:block;margin:8px 0;max-width:100%;width:100%}
+  .mqi-intelligence .mqi-release-card {padding:14px}
+}

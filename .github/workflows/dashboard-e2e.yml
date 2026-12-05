@@ -1,0 +1,55 @@
+name: Dashboard end-to-end checks
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start isolated CI stack
+        run: |
+          umask 077
+          printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
+          printf 'MQI_JWT_SECRET=%s\nMQI_REQUIRE_USER_AUTH=1\nMQI_SECURE_COOKIE=0\n' "$(openssl rand -hex 48)" >> .env
+          docker compose up --build -d
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8080/api/health; then break; fi
+            sleep 2
+          done
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/health
+          docker compose exec -T api python -m scripts.security_admin migrate
+          docker compose exec -T api python -m scripts.migrate_auth
+          docker compose exec -T api python -m scripts.migrate_login_limits
+          export MQI_E2E_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$MQI_E2E_PASSWORD"
+          docker compose exec -T -e MQI_E2E_PASSWORD api python -c 'import os; from backend.security import bootstrap_admin; from backend.store import make_engine; bootstrap_admin(make_engine(), "admin", os.environ["MQI_E2E_PASSWORD"])'
+          printf 'MQI_E2E_USERNAME=admin\nMQI_E2E_PASSWORD=%s\n' "$MQI_E2E_PASSWORD" >> "$GITHUB_ENV"
+          docker compose exec -T api python -m scripts.import_results seed data/verified-ci-history.json
+      - name: Install browser dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Execute browser tests
+        working-directory: frontend
+        run: npx playwright test
+      - name: Upload browser test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-browser-report
+          path: |
+            frontend/playwright-report/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Stop isolated CI stack
+        if: always()
+        run: docker compose down -v

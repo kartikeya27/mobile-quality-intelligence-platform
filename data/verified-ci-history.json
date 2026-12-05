@@ -1,0 +1,112 @@
+[
+  {
+    "repository": "Android-framework",
+    "run_id": "46212012042",
+    "environment": "api35",
+    "artifact_id": "15290501119",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 1,
+    "total": 10,
+    "report_files": 1
+  },
+  {
+    "repository": "Android-framework",
+    "run_id": "46212012042",
+    "environment": "api34",
+    "artifact_id": "15289504064",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 1,
+    "total": 10,
+    "report_files": 1
+  },
+  {
+    "repository": "iOS-framework",
+    "run_id": "46211366399",
+    "environment": "iphone16pro",
+    "artifact_id": "15290510897",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 1,
+    "total": 10,
+    "report_files": 1
+  },
+  {
+    "repository": "iOS-framework",
+    "run_id": "46211366399",
+    "environment": "iphone16",
+    "artifact_id": "15289169634",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 1,
+    "total": 10,
+    "report_files": 1
+  },
+  {
+    "repository": "EspressoFramework",
+    "run_id": "46211311478",
+    "environment": "api35",
+    "artifact_id": "15290305872",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "total": 8,
+    "report_files": 1
+  },
+  {
+    "repository": "EspressoFramework",
+    "run_id": "46211311478",
+    "environment": "api34",
+    "artifact_id": "15289563477",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "total": 8,
+    "report_files": 1
+  },
+  {
+    "repository": "Android-framework",
+    "run_id": "46212806473",
+    "environment": "api34",
+    "artifact_id": "15291305014",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 1,
+    "total": 10,
+    "report_files": 1
+  },
+  {
+    "repository": "Android-framework",
+    "run_id": "46212806473",
+    "environment": "api35",
+    "artifact_id": "15290528109",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 1,
+    "total": 10,
+    "report_files": 1
+  },
+  {
+    "repository": "EspressoFramework",
+    "run_id": "46212813592",
+    "environment": "api34",
+    "artifact_id": "15290348541",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "total": 8,
+    "report_files": 1
+  },
+  {
+    "repository": "EspressoFramework",
+    "run_id": "46212813592",
+    "environment": "api35",
+    "artifact_id": "15291015937",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "total": 8,
+    "report_files": 1
+  }
+]
