@@ -1,6 +1,6 @@
 # Mobile Quality Intelligence Platform
 
-Enterprise-oriented, local-first mobile CI quality analytics. Release candidate v2.0.0.
+Enterprise-oriented, local-first mobile CI quality analytics. Version v2.0.0.
 
 MQI normalizes mobile automation results, tracks execution history and classified failure evidence, and exposes quality trends and advisory release-risk information through a FastAPI API and React/TypeScript dashboard.
 
@@ -46,6 +46,6 @@ npm run build
 cd ..
 ```
 
-The source contains Compose configurations and local bootstrap utilities. Do not run inherited deployment instructions against an existing installation. The final clean-checkout fixture, configuration and deployment validation gates must pass before this candidate is published as an installable release. Live identity, notifications and encrypted recovery require separately reviewed configuration and secrets. No operational credentials or databases are bundled.
+The source contains Compose configurations and local bootstrap utilities. Do not run inherited deployment instructions against an existing installation. The portable source distribution has passed GitHub backend, frontend and Chromium integration checks. The separately hardened local identity and recovery deployment requires additional environment-specific configuration. Live identity, notifications and encrypted recovery require separately reviewed configuration and secrets. No operational credentials or databases are bundled.
 
 See [architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md), [security](docs/SECURITY.md), [recovery](docs/DISASTER_RECOVERY.md), [testing](docs/TESTING.md) and [changelog](CHANGELOG.md).
