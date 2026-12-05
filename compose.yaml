@@ -1,6 +1,6 @@
 services:
   db:
-    image: mqi-postgres:16-hardened
+    image: ${MQI_POSTGRES_IMAGE:-postgres:16-alpine}
     environment:
       POSTGRES_DB: quality
       POSTGRES_USER: quality

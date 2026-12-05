@@ -32,7 +32,71 @@ jobs:
           echo "::add-mask::$MQI_E2E_PASSWORD"
           docker compose exec -T -e MQI_E2E_PASSWORD api python -c 'import os; from backend.security import bootstrap_admin; from backend.store import make_engine; bootstrap_admin(make_engine(), "admin", os.environ["MQI_E2E_PASSWORD"])'
           printf 'MQI_E2E_USERNAME=admin\nMQI_E2E_PASSWORD=%s\n' "$MQI_E2E_PASSWORD" >> "$GITHUB_ENV"
-          docker compose exec -T api python -m scripts.import_results seed data/verified-ci-history.json
+          docker compose exec -T api python - <<'SEED'
+          from hashlib import sha256
+          from backend.store import make_engine, metadata, persist
+          from backend.models import Execution
+          from backend.test_history import migrate, save
+          from backend.evidence_store import migrate as migrate_evidence, persist_report
+
+          engine = make_engine()
+          metadata.create_all(engine)
+          migrate(engine)
+          migrate_evidence(engine)
+
+          # Synthetic CI-only data, not actual GitHub test results.
+          devices = {
+              "Android-framework": ("api34", "api35"),
+              "iOS-framework": ("iphone16", "iphone16pro"),
+              "EspressoFramework": ("api34", "api35"),
+          }
+
+          for index, (repo, environments) in enumerate(devices.items()):
+              for device_index, environment in enumerate(environments):
+                  failed = int(index == 1 and device_index == 0)
+                  execution = Execution(
+                      repository=repo,
+                      run_id=str(1000001 + index),
+                      environment=environment,
+                      artifact_id=str(2000001 + index * 2 + device_index),
+                      passed=3 - failed,
+                      failed=failed,
+                      skipped=1,
+                      total=4,
+                      report_files=1,
+                  )
+                  persist(engine, execution)
+                  outcomes = ["passed"] * (3 - failed) + ["failed"] * failed + ["skipped"]
+                  cases = [
+                      {
+                          "test_id": sha256(f"synthetic-{repo}-{i}".encode()).hexdigest(),
+                          "outcome": outcome,
+                          "category": "assertion" if outcome == "failed" else "none",
+                      }
+                      for i, outcome in enumerate(outcomes)
+                  ]
+                  save(engine, {"execution": execution.model_dump(), "cases": cases})
+                  if failed:
+                      persist_report(engine, {
+                          "source": "classified_junit_evidence",
+                          "errors": [],
+                          "evidence": [{
+                              "repository": repo,
+                              "run_id": execution.run_id,
+                              "environment": environment,
+                              "artifact_id": execution.artifact_id,
+                              "counts": {
+                                  "passed": execution.passed,
+                                  "failed": execution.failed,
+                                  "skipped": execution.skipped,
+                              },
+                              "classifications": {"assertion": failed},
+                          }],
+                      })
+
+          engine.dispose()
+          print("PASS: Synthetic CI browser fixtures initialized")
+          SEED
       - name: Install browser dependencies
         working-directory: frontend
         run: |

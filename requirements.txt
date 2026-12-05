@@ -8,3 +8,4 @@ defusedxml==0.7.1
 argon2-cffi==25.1.0
 PyJWT==2.15.1
 prometheus-client==0.26.0
+cryptography==50.0.2
